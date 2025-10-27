@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import ThreeViewer from './components/ThreeViewer.vue'
+import DynamicModelViewer from './components/DynamicModelViewer.vue'
 </script>
 
 <template>
   <div class="app-container">
-    <ThreeViewer />
+    <DynamicModelViewer />
   </div>
 </template>
 

@@ -135,9 +135,17 @@ export function useModelLoader(
   const removeModel = (modelName: string) => {
     const model = scene.getObjectByName(modelName)
     if (model) {
-      scene.remove(model)
-      // 清理几何体和材质
+      // 清理几何体、材质和标签
       model.traverse((child) => {
+        // 清理 CSS2D 标签
+        if (child instanceof CSS2DObject) {
+          child.removeFromParent()
+          // 清理 DOM 元素
+          if (child.element && child.element.parentNode) {
+            child.element.parentNode.removeChild(child.element)
+          }
+        }
+        // 清理网格
         if (child instanceof THREE.Mesh) {
           child.geometry.dispose()
           if (Array.isArray(child.material)) {
@@ -147,6 +155,8 @@ export function useModelLoader(
           }
         }
       })
+      // 从场景中移除模型
+      scene.remove(model)
     }
   }
 

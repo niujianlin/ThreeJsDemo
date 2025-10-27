@@ -1,11 +1,38 @@
 <template>
   <div class="model-viewer-container">
-    <div ref="containerRef" class="three-container"></div>
+    <!-- 3D 视图区域 -->
+    <div class="viewer-wrapper">
+      <div ref="containerRef" class="three-container"></div>
+      
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>加载中... {{ loadingProgress }}%</p>
+      </div>
+    </div>
     
-    <!-- 加载状态 -->
-    <div v-if="loading" class="loading-overlay">
-      <div class="loading-spinner"></div>
-      <p>加载中... {{ loadingProgress }}%</p>
+    <!-- 底部模型选择栏 -->
+    <div class="model-selector">
+      <div class="selector-header">
+        <h3>选择模型</h3>
+        <span class="model-count">共 {{ modelList.length }} 个模型</span>
+      </div>
+      <div class="model-list">
+        <div
+          v-for="model in modelList"
+          :key="model.id"
+          :class="['model-card', { active: currentModel?.id === model.id }]"
+          @click="switchModel(model.id)"
+        >
+          <div class="model-thumbnail">
+            <div class="thumbnail-placeholder">{{ model.name.charAt(0) }}</div>
+          </div>
+          <div class="model-info-card">
+            <h4>{{ model.name }}</h4>
+            <p>{{ model.author }}</p>
+          </div>
+        </div>
+      </div>
     </div>
     
     <!-- 模型详情弹窗 -->
@@ -21,21 +48,6 @@
         <p><strong>创建时间：</strong>{{ currentModel.createdAt }}</p>
       </div>
     </ModelDetailModal>
-    
-    <!-- 控制面板 -->
-    <div class="control-panel">
-      <h3>模型列表</h3>
-      <div class="model-list">
-        <button
-          v-for="model in modelList"
-          :key="model.id"
-          :class="{ active: currentModel?.id === model.id }"
-          @click="switchModel(model.id)"
-        >
-          {{ model.name }}
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -93,15 +105,38 @@ const fetchModelList = async () => {
         author: 'niu',
         createdAt: '2025-10-27'
       },
-      // 可以添加更多模型
-      // {
-      //   id: 2,
-      //   name: '产品模型',
-      //   url: '/product.obj',
-      //   description: '产品展示模型',
-      //   author: 'designer',
-      //   createdAt: '2025-10-26'
-      // }
+      {
+        id: 2,
+        name: '产品A',
+        url: '/接触网一楼_result-0.obj', // 暂时使用同一个模型
+        description: '产品A的3D展示模型',
+        author: 'designer',
+        createdAt: '2025-10-26'
+      },
+      {
+        id: 3,
+        name: '产品B',
+        url: '/test3_result-0.obj',
+        description: '产品B的3D展示模型',
+        author: 'designer',
+        createdAt: '2025-10-25'
+      },
+      {
+        id: 4,
+        name: '样品C',
+        url: '/test3_result-0.obj',
+        description: '样品C的3D模型',
+        author: 'creator',
+        createdAt: '2025-10-24'
+      },
+      {
+        id: 5,
+        name: '模型D',
+        url: '/test3_result-0.obj',
+        description: '模型D展示',
+        author: 'artist',
+        createdAt: '2025-10-23'
+      }
     ]
   } catch (error) {
     console.error('获取模型列表失败:', error)
@@ -127,12 +162,14 @@ const loadModelById = async (id: number) => {
       return
     }
     
-    currentModel.value = modelData
-    
-    // 移除之前的模型
-    if (currentModel.value) {
-      modelLoader.removeModel(currentModel.value.name)
+    // 先保存旧模型名称，然后移除
+    const oldModelName = currentModel.value?.name
+    if (oldModelName) {
+      modelLoader.removeModel(oldModelName)
     }
+    
+    // 更新当前模型
+    currentModel.value = modelData
     
     // 加载新模型
     modelLoader.loadOBJModel(
@@ -245,7 +282,16 @@ onUnmounted(() => {
 .model-viewer-container {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+}
+
+/* 3D 视图区域 */
+.viewer-wrapper {
+  flex: 1;
   position: relative;
+  min-height: 0;
 }
 
 .three-container {
@@ -290,52 +336,128 @@ onUnmounted(() => {
   font-size: 16px;
 }
 
-/* 控制面板 */
-.control-panel {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: rgba(31, 31, 31, 0.9);
-  padding: 16px;
-  border-radius: 8px;
-  color: #fff;
-  max-width: 200px;
-  backdrop-filter: blur(10px);
+/* 底部模型选择器 */
+.model-selector {
+  background: linear-gradient(to top, #1a1a1a, #0f0f0f);
+  border-top: 1px solid rgba(0, 170, 255, 0.2);
+  padding: 16px 24px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
 }
 
-.control-panel h3 {
-  margin: 0 0 12px 0;
+.selector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.selector-header h3 {
+  margin: 0;
   font-size: 16px;
   color: #00aaff;
+  font-weight: 600;
+}
+
+.model-count {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .model-list {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 8px 4px;
+  scroll-behavior: smooth;
 }
 
-.model-list button {
-  appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 4px;
+.model-list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.model-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.model-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 170, 255, 0.3);
+  border-radius: 3px;
+}
+
+.model-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 170, 255, 0.5);
+}
+
+.model-card {
+  flex-shrink: 0;
+  width: 140px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
   cursor: pointer;
-  transition: all 0.2s;
-  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.model-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 170, 255, 0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
+}
+
+.model-card.active {
+  background: rgba(0, 170, 255, 0.15);
+  border-color: #00aaff;
+  box-shadow: 0 0 20px rgba(0, 170, 255, 0.3);
+}
+
+.model-thumbnail {
+  width: 100%;
+  aspect-ratio: 1;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.thumbnail-placeholder {
+  font-size: 32px;
+  font-weight: bold;
+  color: rgba(0, 170, 255, 0.5);
+  user-select: none;
+}
+
+.model-card.active .thumbnail-placeholder {
+  color: #00aaff;
+}
+
+.model-info-card {
+  text-align: center;
+}
+
+.model-info-card h4 {
+  margin: 0 0 4px 0;
   font-size: 14px;
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.model-list button:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #00aaff;
-}
-
-.model-list button.active {
-  background: #00aaff;
-  border-color: #00aaff;
+.model-info-card p {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 模型信息 */
