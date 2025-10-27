@@ -1,0 +1,158 @@
+import * as THREE from 'three'
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
+import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
+
+export interface ModelConfig {
+  url: string
+  name?: string
+  color?: number
+  shininess?: number
+  specular?: number
+  labelText?: string
+  labelPosition?: { x: number; y: number; z: number }
+  userData?: Record<string, any>
+}
+
+export interface LoadCallbacks {
+  onProgress?: (percent: number) => void
+  onSuccess?: (object: THREE.Group) => void
+  onError?: (error: any) => void
+}
+
+export function useModelLoader(
+  scene: THREE.Scene,
+  camera: THREE.PerspectiveCamera
+) {
+  /**
+   * 加载 OBJ 模型
+   */
+  const loadOBJModel = (
+    config: ModelConfig,
+    callbacks?: LoadCallbacks
+  ) => {
+    const {
+      url,
+      name = 'Model',
+      color = 0x00aaff,
+      shininess = 100,
+      specular = 0x444444,
+      labelText,
+      labelPosition,
+      userData = {}
+    } = config
+
+    const loader = new OBJLoader()
+
+    loader.load(
+      url,
+      (object) => {
+        console.log(`模型加载成功: ${name}`, object)
+
+        // 设置模型名称
+        object.name = name
+
+        // 设置用户数据
+        object.userData = { ...userData, name }
+
+        // 为模型添加材质
+        object.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            child.material = new THREE.MeshPhongMaterial({
+              color,
+              shininess,
+              specular
+            })
+          }
+        })
+
+        // 计算模型边界盒
+        const box = new THREE.Box3().setFromObject(object)
+        const center = box.getCenter(new THREE.Vector3())
+        const size = box.getSize(new THREE.Vector3())
+
+        // 将模型移到中心
+        object.position.x = -center.x
+        object.position.y = -center.y
+        object.position.z = -center.z
+
+        // 添加文本标签
+        if (labelText) {
+          const label = createLabel(labelText)
+          const pos = labelPosition || { x: size.x / 2 + 0.5, y: 0, z: 0 }
+          label.position.set(pos.x, pos.y, pos.z)
+          object.add(label)
+        }
+
+        // 调整相机位置以适应模型大小
+        adjustCameraToModel(camera, size)
+
+        // 添加到场景
+        scene.add(object)
+
+        // 成功回调
+        callbacks?.onSuccess?.(object)
+      },
+      (xhr) => {
+        const percent = (xhr.loaded / xhr.total) * 100
+        console.log(`模型加载进度: ${percent.toFixed(2)}%`)
+        callbacks?.onProgress?.(percent)
+      },
+      (error) => {
+        console.error('模型加载失败:', error)
+        callbacks?.onError?.(error)
+      }
+    )
+  }
+
+  /**
+   * 创建文本标签
+   */
+  const createLabel = (text: string): CSS2DObject => {
+    const labelDiv = document.createElement('div')
+    labelDiv.className = 'label'
+    labelDiv.textContent = text
+    return new CSS2DObject(labelDiv)
+  }
+
+  /**
+   * 调整相机位置以适应模型
+   */
+  const adjustCameraToModel = (
+    camera: THREE.PerspectiveCamera,
+    modelSize: THREE.Vector3
+  ) => {
+    const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z)
+    const fov = camera.fov * (Math.PI / 180)
+    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
+    cameraZ *= 1.5 // 添加边距
+    camera.position.set(cameraZ, cameraZ, cameraZ)
+    camera.lookAt(0, 0, 0)
+  }
+
+  /**
+   * 从场景中移除模型
+   */
+  const removeModel = (modelName: string) => {
+    const model = scene.getObjectByName(modelName)
+    if (model) {
+      scene.remove(model)
+      // 清理几何体和材质
+      model.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry.dispose()
+          if (Array.isArray(child.material)) {
+            child.material.forEach(m => m.dispose())
+          } else {
+            child.material.dispose()
+          }
+        }
+      })
+    }
+  }
+
+  return {
+    loadOBJModel,
+    createLabel,
+    removeModel
+  }
+}
