@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import DynamicModelViewer from './components/DynamicModelViewer.vue'
+// 使用 Vue Router
 </script>
 
 <template>
   <div class="app-container">
-    <DynamicModelViewer />
+    <RouterView />
   </div>
 </template>
 

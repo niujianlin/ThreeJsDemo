@@ -1,0 +1,455 @@
+<template>
+  <div class="home-page">
+    <!-- 导航栏 -->
+    <header class="header">
+      <div class="container">
+        <div class="logo">科技公司</div>
+        <nav class="nav">
+          <a href="#about" class="nav-link">公司介绍</a>
+          <a href="#products" class="nav-link">产品介绍</a>
+          <a href="#contact" class="nav-link">联系我们</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 首页横幅 -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">欢迎来到我们的科技公司</h1>
+        <p class="hero-subtitle">创新科技，引领未来</p>
+        <button class="btn-primary" @click="scrollToProducts">查看产品</button>
+      </div>
+    </section>
+
+    <!-- 公司介绍 -->
+    <section id="about" class="section about">
+      <div class="container">
+        <h2 class="section-title">公司介绍</h2>
+        <div class="about-content">
+          <div class="about-text">
+            <p>
+              我们是一家专注于3D可视化和数字孪生技术的创新型科技公司。
+              致力于为客户提供最先进的3D展示解决方案，帮助企业实现产品的数字化转型。
+            </p>
+            <p>
+              公司拥有一支经验丰富的技术团队，掌握Three.js、WebGL等前沿技术，
+              能够为客户量身定制各类3D展示应用，包括产品展示、虚拟展厅、数字孪生等。
+            </p>
+            <div class="features">
+              <div class="feature-item">
+                <div class="feature-icon">🎯</div>
+                <h3>专业团队</h3>
+                <p>资深技术专家</p>
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon">🚀</div>
+                <h3>创新技术</h3>
+                <p>前沿3D技术</p>
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon">💎</div>
+                <h3>优质服务</h3>
+                <p>客户至上理念</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 产品介绍 -->
+    <section id="products" class="section products">
+      <div class="container">
+        <h2 class="section-title">产品介绍</h2>
+        <p class="section-desc">点击产品卡片查看3D模型展示</p>
+        <div class="product-grid">
+          <div 
+            v-for="product in productList" 
+            :key="product.id"
+            class="product-card"
+            @click="goToProductDetail(product.id)"
+          >
+            <div class="product-image">
+              <div class="image-placeholder">{{ product.name.charAt(0) }}</div>
+            </div>
+            <div class="product-info">
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.description }}</p>
+              <span class="product-tag">3D可视化</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="section contact">
+      <div class="container">
+        <h2 class="section-title">联系我们</h2>
+        <div class="contact-content">
+          <div class="contact-info">
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div>
+                <h3>公司地址</h3>
+                <p>北京市朝阳区科技园区XXX号</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">📞</div>
+              <div>
+                <h3>联系电话</h3>
+                <p>400-123-4567</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">✉️</div>
+              <div>
+                <h3>电子邮箱</h3>
+                <p>contact@company.com</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 科技公司. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const productList = ref([
+  {
+    id: 1,
+    name: '大米模型',
+    description: '高精度3D大米产品展示'
+  },
+  {
+    id: 2,
+    name: '产品A',
+    description: '工业级3D产品可视化方案'
+  },
+  {
+    id: 3,
+    name: '产品B',
+    description: '智能设备3D交互展示'
+  },
+  {
+    id: 4,
+    name: '样品C',
+    description: '定制化3D模型解决方案'
+  },
+  {
+    id: 5,
+    name: '模型D',
+    description: '数字孪生展示平台'
+  }
+])
+
+const scrollToProducts = () => {
+  const element = document.getElementById('products')
+  element?.scrollIntoView({ behavior: 'smooth' })
+}
+
+const goToProductDetail = (productId: number) => {
+  router.push({ name: 'products', query: { id: productId } })
+}
+</script>
+
+<style scoped>
+.home-page {
+  min-height: 100vh;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+/* 导航栏 */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(10, 10, 10, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+  z-index: 1000;
+  padding: 1rem 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #00aaff;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-link {
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.3s;
+  font-size: 1rem;
+}
+
+.nav-link:hover {
+  color: #00aaff;
+}
+
+/* 首页横幅 */
+.hero {
+  padding: 10rem 0 6rem;
+  text-align: center;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+}
+
+.hero-title {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #00aaff, #00ff88);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2rem;
+}
+
+.btn-primary {
+  background: #00aaff;
+  color: #fff;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-primary:hover {
+  background: #0095e0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 170, 255, 0.4);
+}
+
+/* 通用区块样式 */
+.section {
+  padding: 5rem 0;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #00aaff;
+}
+
+.section-desc {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 3rem;
+}
+
+/* 公司介绍 */
+.about {
+  background: #0f0f0f;
+}
+
+.about-text {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.about-text p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.feature-item {
+  text-align: center;
+  padding: 2rem;
+  background: rgba(0, 170, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 170, 255, 0.2);
+  transition: all 0.3s;
+}
+
+.feature-item:hover {
+  transform: translateY(-5px);
+  background: rgba(0, 170, 255, 0.1);
+  border-color: #00aaff;
+}
+
+.feature-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.feature-item h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+  color: #00aaff;
+}
+
+.feature-item p {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 产品介绍 */
+.products {
+  background: #0a0a0a;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.product-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  border-color: #00aaff;
+  box-shadow: 0 8px 24px rgba(0, 170, 255, 0.3);
+}
+
+.product-image {
+  width: 100%;
+  aspect-ratio: 1;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-placeholder {
+  font-size: 4rem;
+  font-weight: bold;
+  color: rgba(0, 170, 255, 0.3);
+}
+
+.product-card:hover .image-placeholder {
+  color: #00aaff;
+}
+
+.product-info {
+  padding: 1.5rem;
+}
+
+.product-info h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+  color: #fff;
+}
+
+.product-info p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.product-tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: rgba(0, 170, 255, 0.2);
+  color: #00aaff;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+/* 联系我们 */
+.contact {
+  background: #0f0f0f;
+}
+
+.contact-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.contact-info {
+  display: grid;
+  gap: 2rem;
+}
+
+.contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: rgba(0, 170, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+.contact-icon {
+  font-size: 2.5rem;
+}
+
+.contact-item h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  color: #00aaff;
+}
+
+.contact-item p {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 页脚 */
+.footer {
+  background: #050505;
+  padding: 2rem 0;
+  text-align: center;
+  border-top: 1px solid rgba(0, 170, 255, 0.2);
+}
+
+.footer p {
+  color: rgba(255, 255, 255, 0.5);
+}
+</style>
