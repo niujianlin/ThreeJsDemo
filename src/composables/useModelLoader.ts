@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 
 export interface ModelConfig {
@@ -105,6 +106,98 @@ export function useModelLoader(
   }
 
   /**
+   * 加载 GLTF/GLB 模型
+   */
+  const loadGLTFModel = (
+    config: ModelConfig,
+    callbacks?: LoadCallbacks
+  ) => {
+    const {
+      url,
+      name = 'Model',
+      labelText,
+      labelPosition,
+      userData = {}
+    } = config
+
+    const loader = new GLTFLoader()
+    
+    console.log(`开始加载GLTF/GLB模型: ${name}`)
+    console.log('GLB URL:', url)
+
+    loader.load(
+      url,
+      (gltf) => {
+        const object = gltf.scene
+        console.log(`GLTF模型加载成功: ${name}`, object)
+        
+        try {
+          // 设置模型名称
+          object.name = name
+
+          // 设置用户数据
+          object.userData = { ...userData, name }
+
+          // GLTF模型通常已经包含材质，不需要额外处理
+          let meshCount = 0
+          object.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              meshCount++
+            }
+          })
+          
+          console.log(`GLTF模型包含 ${meshCount} 个网格对象`)
+
+          // 计算模型边界盒
+          const box = new THREE.Box3().setFromObject(object)
+          const center = box.getCenter(new THREE.Vector3())
+          const size = box.getSize(new THREE.Vector3())
+          
+          console.log('=== GLTF模型信息 ===')
+          console.log('模型尺寸:', size)
+          console.log('模型中心:', center)
+          console.log('==================')
+
+          // 将模型移到中心
+          object.position.x = -center.x
+          object.position.y = -center.y
+          object.position.z = -center.z
+
+          // 添加文本标签
+          if (labelText) {
+            const label = createLabel(labelText)
+            const pos = labelPosition || { x: size.x / 2 + 0.5, y: 0, z: 0 }
+            label.position.set(pos.x, pos.y, pos.z)
+            object.add(label)
+          }
+
+          // 调整相机位置以适应模型大小
+          adjustCameraToModel(camera, size)
+          console.log('相机位置已调整为:', camera.position)
+
+          // 添加到场景
+          scene.add(object)
+
+          // 成功回调
+          callbacks?.onSuccess?.(object)
+        } catch (error) {
+          console.error('处理GLTF模型时出错:', error)
+          callbacks?.onError?.(error)
+        }
+      },
+      (xhr) => {
+        const percent = (xhr.loaded / xhr.total) * 100
+        console.log(`GLTF加载进度: ${percent.toFixed(2)}%`)
+        callbacks?.onProgress?.(percent)
+      },
+      (error) => {
+        console.error('GLTF模型加载失败:', error)
+        callbacks?.onError?.(error)
+      }
+    )
+  }
+
+  /**
    * 创建文本标签
    */
   const createLabel = (text: string): CSS2DObject => {
@@ -162,6 +255,7 @@ export function useModelLoader(
 
   return {
     loadOBJModel,
+    loadGLTFModel,
     createLabel,
     removeModel
   }

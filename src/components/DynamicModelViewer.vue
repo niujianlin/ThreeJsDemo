@@ -124,7 +124,7 @@ const fetchModelList = async () => {
       {
         id: 4,
         name: '样品C',
-        url: '/test3_result-0.obj',
+        url: '/未命名.glb',
         description: '样品C的3D模型',
         author: 'creator',
         createdAt: '2025-10-24'
@@ -171,8 +171,15 @@ const loadModelById = async (id: number) => {
     // 更新当前模型
     currentModel.value = modelData
     
+    // 根据文件扩展名选择加载器
+    const fileExt = modelData.url.toLowerCase().split('.').pop()
+    const isGLTF = fileExt === 'glb' || fileExt === 'gltf'
+    
+    console.log('文件类型:', fileExt, '使用', isGLTF ? 'GLTF' : 'OBJ', '加载器')
+    
     // 加载新模型
-    modelLoader.loadOBJModel(
+    const loadMethod = isGLTF ? (modelLoader as any).loadGLTFModel : modelLoader.loadOBJModel
+    loadMethod(
       {
         url: modelData.url,
         name: modelData.name,
@@ -185,14 +192,14 @@ const loadModelById = async (id: number) => {
         }
       },
       {
-        onProgress: (percent) => {
+        onProgress: (percent: number) => {
           loadingProgress.value = Math.round(percent)
         },
-        onSuccess: (object) => {
+        onSuccess: (object: THREE.Group) => {
           console.log('模型加载成功', object)
           loading.value = false
         },
-        onError: (error) => {
+        onError: (error: any) => {
           console.error('模型加载失败', error)
           loading.value = false
         }
