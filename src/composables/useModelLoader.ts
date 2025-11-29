@@ -18,12 +18,29 @@ export interface LoadCallbacks {
   onProgress?: (percent: number) => void
   onSuccess?: (object: THREE.Group) => void
   onError?: (error: any) => void
+  shouldContinue?: () => boolean // 用于检查是否应该继续加载
 }
 
 export function useModelLoader(
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera
 ) {
+  /**
+   * 清理模型资源
+   */
+  const disposeObject = (object: THREE.Object3D) => {
+    object.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose()
+        if (Array.isArray(child.material)) {
+          child.material.forEach(m => m.dispose())
+        } else {
+          child.material.dispose()
+        }
+      }
+    })
+  }
+
   /**
    * 加载 OBJ 模型
    */
@@ -48,6 +65,13 @@ export function useModelLoader(
       url,
       (object) => {
         console.log(`模型加载成功: ${name}`, object)
+
+        // 检查是否应该继续处理（可能用户已切换到其他模型）
+        if (callbacks?.shouldContinue && !callbacks.shouldContinue()) {
+          console.log(`模型 ${name} 加载完成但已不需要，不添加到场景`)
+          disposeObject(object)
+          return
+        }
 
         // 设置模型名称
         object.name = name
@@ -132,6 +156,13 @@ export function useModelLoader(
         console.log(`GLTF模型加载成功: ${name}`, object)
         
         try {
+          // 检查是否应该继续处理（可能用户已切换到其他模型）
+          if (callbacks?.shouldContinue && !callbacks.shouldContinue()) {
+            console.log(`GLTF模型 ${name} 加载完成但已不需要，不添加到场景`)
+            disposeObject(object)
+            return
+          }
+          
           // 设置模型名称
           object.name = name
 
@@ -238,16 +269,9 @@ export function useModelLoader(
             child.element.parentNode.removeChild(child.element)
           }
         }
-        // 清理网格
-        if (child instanceof THREE.Mesh) {
-          child.geometry.dispose()
-          if (Array.isArray(child.material)) {
-            child.material.forEach(m => m.dispose())
-          } else {
-            child.material.dispose()
-          }
-        }
       })
+      // 清理模型资源
+      disposeObject(model)
       // 从场景中移除模型
       scene.remove(model)
     }

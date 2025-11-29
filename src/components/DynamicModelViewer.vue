@@ -53,6 +53,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useThreeScene } from '../composables/useThreeScene'
 import { useModelLoader } from '../composables/useModelLoader'
 import { useModelInteraction } from '../composables/useModelInteraction'
@@ -76,11 +77,15 @@ const showModal = ref(false)
 const modalTitle = ref('模型详情')
 const currentModel = ref<ModelInfo | null>(null)
 const modelList = ref<ModelInfo[]>([])
+const route = useRoute()
+const router = useRouter()
+// 记录当前正在加载的模型ID，用于防止模型重叠
+let loadingModelId: number | null = null
 
 // 初始化 Three.js 场景
 const threeScene = useThreeScene(containerRef, {
   enableGrid: true,
-  enableAxes: true
+  enableAxes: false
 })
 
 let modelLoader: ReturnType<typeof useModelLoader>
@@ -100,7 +105,7 @@ const fetchModelList = async () => {
       {
         id: 1,
         name: '大米模型',
-        url: '/test3_result-0.obj',
+        url: '/models/test3_result-0.obj',
         description: '这是一个大米的3D模型',
         author: 'niu',
         createdAt: '2025-10-27'
@@ -108,7 +113,7 @@ const fetchModelList = async () => {
       {
         id: 2,
         name: '产品A',
-        url: '/接触网一楼_result-0.obj', // 暂时使用同一个模型
+        url: '/models/接触网一楼_result-0.obj', // 暂时使用同一个模型
         description: '产品A的3D展示模型',
         author: 'designer',
         createdAt: '2025-10-26'
@@ -116,7 +121,7 @@ const fetchModelList = async () => {
       {
         id: 3,
         name: '产品B',
-        url: '/test3_result-0.obj',
+        url: '/models/test3_result-0.obj',
         description: '产品B的3D展示模型',
         author: 'designer',
         createdAt: '2025-10-25'
@@ -124,7 +129,7 @@ const fetchModelList = async () => {
       {
         id: 4,
         name: '样品C',
-        url: '/未命名.glb',
+        url: '/models/未命名.glb',
         description: '样品C的3D模型',
         author: 'creator',
         createdAt: '2025-10-24'
@@ -132,7 +137,7 @@ const fetchModelList = async () => {
       {
         id: 5,
         name: '模型D',
-        url: '/test3_result-0.obj',
+        url: '/models/test3_result-0.obj',
         description: '模型D展示',
         author: 'artist',
         createdAt: '2025-10-23'
@@ -148,8 +153,15 @@ const fetchModelList = async () => {
  */
 const loadModelById = async (id: number) => {
   try {
+    // 如果当前已经在加载该模型，则不重复加载
+    if (loadingModelId === id) {
+      console.log(`模型 ${id} 正在加载中，跳过重复请求`)
+      return
+    }
+    
     loading.value = true
     loadingProgress.value = 0
+    loadingModelId = id // 记录正在加载的模型ID
     
     // 从后端获取模型详细信息
     // const response = await fetch(`/api/models/${id}`)
@@ -159,6 +171,8 @@ const loadModelById = async (id: number) => {
     const modelData = modelList.value.find(m => m.id === id)
     if (!modelData) {
       console.error('模型不存在')
+      loading.value = false
+      loadingModelId = null
       return
     }
     
@@ -183,7 +197,6 @@ const loadModelById = async (id: number) => {
       {
         url: modelData.url,
         name: modelData.name,
-        labelText: `${modelData.name} - by ${modelData.author}`,
         userData: {
           id: modelData.id,
           description: modelData.description,
@@ -192,22 +205,40 @@ const loadModelById = async (id: number) => {
         }
       },
       {
+        // 检查是否应该继续加载（用户可能已切换到其他模型）
+        shouldContinue: () => loadingModelId === id,
         onProgress: (percent: number) => {
-          loadingProgress.value = Math.round(percent)
+          // 只有当前模型还在加载时才更新进度
+          if (loadingModelId === id) {
+            loadingProgress.value = Math.round(percent)
+          }
         },
         onSuccess: (object: THREE.Group) => {
-          console.log('模型加载成功', object)
-          loading.value = false
+          // 验证是否是当前应该展示的模型
+          if (loadingModelId === id) {
+            console.log('模型加载成功', object)
+            loading.value = false
+            loadingModelId = null
+          } else {
+            // 如果不是当前应该展示的模型，移除它
+            console.log(`模型 ${modelData.name} 加载完成但已不需要，移除中`)
+            modelLoader.removeModel(modelData.name)
+          }
         },
         onError: (error: any) => {
-          console.error('模型加载失败', error)
-          loading.value = false
+          // 只有当前模型加载失败时才显示错误
+          if (loadingModelId === id) {
+            console.error('模型加载失败', error)
+            loading.value = false
+            loadingModelId = null
+          }
         }
       }
     )
   } catch (error) {
     console.error('加载模型失败:', error)
     loading.value = false
+    loadingModelId = null
   }
 }
 
@@ -216,6 +247,10 @@ const loadModelById = async (id: number) => {
  */
 const switchModel = (id: number) => {
   loadModelById(id)
+  // 更新URL参数，保持URL与当前模型同步
+  if (route.query.id !== String(id)) {
+    router.push({ query: { id } })
+  }
 }
 
 /**
@@ -273,8 +308,19 @@ onMounted(async () => {
   // 获取模型列表
   await fetchModelList()
   
-  // 默认加载第一个模型
-  if (modelList.value.length > 0) {
+  // 检查URL中是否有产品ID参数
+  const productId = route.query.id
+  if (productId && modelList.value.length > 0) {
+    // 如果有产品ID，加载指定模型
+    const id = Number(productId)
+    if (modelList.value.some(m => m.id === id)) {
+      loadModelById(id)
+    } else {
+      // 如果ID不存在，加载第一个模型
+      loadModelById(modelList.value[0].id)
+    }
+  } else if (modelList.value.length > 0) {
+    // 如果没有产品ID，默认加载第一个模型
     loadModelById(modelList.value[0].id)
   }
 })
@@ -282,6 +328,11 @@ onMounted(async () => {
 onUnmounted(() => {
   interaction?.disable()
   threeScene.dispose()
+})
+
+// 暴露方法供父组件调用
+defineExpose({
+  loadModelById
 })
 </script>
 

@@ -11,32 +11,20 @@
 
     <!-- 3D模型查看器 -->
     <div class="viewer-container">
-      <DynamicModelViewer ref="viewerRef" />
+      <DynamicModelViewer />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import DynamicModelViewer from '../components/DynamicModelViewer.vue'
 
 const router = useRouter()
-const route = useRoute()
-const viewerRef = ref()
 
 const goHome = () => {
   router.push('/')
 }
-
-onMounted(() => {
-  // 如果URL中有产品ID参数，可以在这里处理
-  const productId = route.query.id
-  if (productId) {
-    console.log('查看产品:', productId)
-    // 可以根据productId加载特定模型
-  }
-})
 </script>
 
 <style scoped>

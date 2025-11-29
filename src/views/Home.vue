@@ -3,7 +3,7 @@
     <!-- 导航栏 -->
     <header class="header">
       <div class="container">
-        <div class="logo">科技公司</div>
+        <div class="logo">云梯科技</div>
         <nav class="nav">
           <a href="#about" class="nav-link">公司介绍</a>
           <a href="#products" class="nav-link">产品介绍</a>
@@ -15,7 +15,7 @@
     <!-- 首页横幅 -->
     <section class="hero">
       <div class="container">
-        <h1 class="hero-title">欢迎来到我们的科技公司</h1>
+        <h1 class="hero-title">欢迎来到云梯科技</h1>
         <p class="hero-subtitle">创新科技，引领未来</p>
         <button class="btn-primary" @click="scrollToProducts">查看产品</button>
       </div>
@@ -28,13 +28,13 @@
         <div class="about-content">
           <div class="about-text">
             <p>
-              我们是一家专注于3D可视化和数字孪生技术的创新型科技公司。
+              云梯科技是一家专注于3D可视化和数字孪生技术的创新型科技公司。
               致力于为客户提供最先进的3D展示解决方案，帮助企业实现产品的数字化转型。
             </p>
             <p>
               公司拥有一支经验丰富的技术团队，掌握Three.js、WebGL等前沿技术，
-              能够为客户量身定制各类3D展示应用，包括产品展示、虚拟展厅、数字孪生等。
-            </p>
+              能够为客户量身定制各类3D展示应用
+              公司业务范围：3d相关、软件开发            </p>
             <div class="features">
               <div class="feature-item">
                 <div class="feature-icon">🎯</div>
@@ -70,7 +70,7 @@
             @click="goToProductDetail(product.id)"
           >
             <div class="product-image">
-              <div class="image-placeholder">{{ product.name.charAt(0) }}</div>
+              <img :src="product.thumbnail" :alt="product.name" class="thumbnail-img" />
             </div>
             <div class="product-info">
               <h3>{{ product.name }}</h3>
@@ -82,31 +82,33 @@
       </div>
     </section>
 
+    <!-- 服务对象 -->
+    <section class="section clients">
+      <div class="container">
+        <h3 class="clients-title">服务对象</h3>
+        <div class="clients-logos">
+          <div class="client-logo" v-for="client in clients" :key="client.name">
+            <img :src="client.logo" :alt="client.name" />
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 联系我们 -->
     <section id="contact" class="section contact">
       <div class="container">
-        <h2 class="section-title">联系我们</h2>
         <div class="contact-content">
           <div class="contact-info">
             <div class="contact-item">
               <div class="contact-icon">📍</div>
               <div>
-                <h3>公司地址</h3>
-                <p>北京市朝阳区科技园区XXX号</p>
-              </div>
-            </div>
-            <div class="contact-item">
-              <div class="contact-icon">📞</div>
-              <div>
-                <h3>联系电话</h3>
-                <p>400-123-4567</p>
+                <p>上海临港科技创业中心（临港新片区核心创业园区）邮编：200135</p>
               </div>
             </div>
             <div class="contact-item">
               <div class="contact-icon">✉️</div>
               <div>
-                <h3>电子邮箱</h3>
-                <p>contact@company.com</p>
+                <p>tech-support@yunti.com</p>
               </div>
             </div>
           </div>
@@ -117,7 +119,7 @@
     <!-- 页脚 -->
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2025 科技公司. All rights reserved.</p>
+        <p>&copy; 云梯科技. All rights reserved.</p>
       </div>
     </footer>
   </div>
@@ -133,28 +135,41 @@ const productList = ref([
   {
     id: 1,
     name: '大米模型',
-    description: '高精度3D大米产品展示'
+    description: '高精度3D大米产品展示',
+    thumbnail: '/images/model1.png'
   },
   {
     id: 2,
     name: '产品A',
-    description: '工业级3D产品可视化方案'
+    description: '工业级3D产品可视化方案',
+    thumbnail: '/images/model2.png'
   },
   {
     id: 3,
     name: '产品B',
-    description: '智能设备3D交互展示'
+    description: '智能设备3D交互展示',
+    thumbnail: '/images/model3.png'
   },
   {
     id: 4,
     name: '样品C',
-    description: '定制化3D模型解决方案'
+    description: '定制化3D模型解决方案',
+    thumbnail: '/images/model1.png'
   },
   {
     id: 5,
     name: '模型D',
-    description: '数字孪生展示平台'
+    description: '数字孪生展示平台',
+    thumbnail: '/images/model2.png'
   }
+])
+
+// 服务对象列表
+const clients = ref([
+  { name: '河北工程大学', logo: '/images/clients/logo_hebeu_blank.png' },
+  { name: '合作院校', logo: '/images/clients/uni_logo.png' },
+  { name: '合作企业1', logo: '/images/clients/logo.png' },
+  { name: '合作企业2', logo: '/images/clients/Vector_3840x.png' }
 ])
 
 const scrollToProducts = () => {
@@ -365,16 +380,18 @@ const goToProductDetail = (productId: number) => {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
-.image-placeholder {
-  font-size: 4rem;
-  font-weight: bold;
-  color: rgba(0, 170, 255, 0.3);
+.thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
 }
 
-.product-card:hover .image-placeholder {
-  color: #00aaff;
+.product-card:hover .thumbnail-img {
+  transform: scale(1.1);
 }
 
 .product-info {
@@ -404,41 +421,96 @@ const goToProductDetail = (productId: number) => {
 
 /* 联系我们 */
 .contact {
-  background: #0f0f0f;
+  background: #0a0a0a;
+  padding: 2rem 0;
 }
 
 .contact-content {
-  max-width: 800px;
-  margin: 0 auto;
+  max-width: 100%;
 }
 
 .contact-info {
-  display: grid;
-  gap: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3rem;
+  flex-wrap: wrap;
 }
 
 .contact-item {
   display: flex;
-  align-items: flex-start;
-  gap: 1.5rem;
-  padding: 2rem;
-  background: rgba(0, 170, 255, 0.05);
-  border-radius: 12px;
-  border: 1px solid rgba(0, 170, 255, 0.2);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border: none;
 }
 
 .contact-icon {
-  font-size: 2.5rem;
-}
-
-.contact-item h3 {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
-  color: #00aaff;
+  font-size: 1rem;
+  opacity: 0.5;
 }
 
 .contact-item p {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* 服务对象 */
+.clients {
+  background: #0f0f0f;
+  padding: 3rem 0;
+}
+
+.clients-title {
+  text-align: center;
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 2rem;
+  font-weight: normal;
+}
+
+.clients-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2rem;
+  align-items: center;
+  justify-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.client-logo {
+  width: 120px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.client-logo:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-3px);
+}
+
+.client-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0.6;
+  filter: grayscale(100%);
+  transition: all 0.3s;
+}
+
+.client-logo:hover img {
+  opacity: 0.9;
+  filter: grayscale(0%);
 }
 
 /* 页脚 */
