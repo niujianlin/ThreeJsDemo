@@ -9,10 +9,6 @@ lerna-debug.log*
 
 # Dependencies
 node_modules
-.pnp
-.pnp.js
-
-# Build outputs
 dist
 dist-ssr
 *.local
@@ -50,3 +46,6 @@ coverage
 *.tmp
 *.temp
 .cache
+
+# Public folder (contains large model files)
+public

@@ -129,7 +129,7 @@ const fetchModelList = async () => {
       {
         id: 4,
         name: '样品C',
-        url: '/models/未命名.glb',
+        url: '/models/modelyasuo.glb',
         description: '样品C的3D模型',
         author: 'creator',
         createdAt: '2025-10-24'

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 
 export interface ModelConfig {
@@ -145,6 +146,12 @@ export function useModelLoader(
     } = config
 
     const loader = new GLTFLoader()
+    
+    // 配置DRACO解码器
+    const dracoLoader = new DRACOLoader()
+    // 使用CDN提供的DRACO解码库
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
+    loader.setDRACOLoader(dracoLoader)
     
     console.log(`开始加载GLTF/GLB模型: ${name}`)
     console.log('GLB URL:', url)
