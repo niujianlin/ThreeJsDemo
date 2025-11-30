@@ -128,41 +128,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { modelList } from '../config/models'
 
 const router = useRouter()
 
-const productList = ref([
-  {
-    id: 1,
-    name: '大米模型',
-    description: '高精度3D大米产品展示',
-    thumbnail: '/images/model1.png'
-  },
-  {
-    id: 2,
-    name: '产品A',
-    description: '工业级3D产品可视化方案',
-    thumbnail: '/images/model2.png'
-  },
-  {
-    id: 3,
-    name: '产品B',
-    description: '智能设备3D交互展示',
-    thumbnail: '/images/model3.png'
-  },
-  {
-    id: 4,
-    name: '样品C',
-    description: '定制化3D模型解决方案',
-    thumbnail: '/images/model1.png'
-  },
-  {
-    id: 5,
-    name: '模型D',
-    description: '数字孪生展示平台',
-    thumbnail: '/images/model2.png'
-  }
-])
+const productList = ref(modelList)
 
 // 服务对象列表
 const clients = ref([

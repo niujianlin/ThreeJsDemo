@@ -25,7 +25,7 @@
           @click="switchModel(model.id)"
         >
           <div class="model-thumbnail">
-            <div class="thumbnail-placeholder">{{ model.name.charAt(0) }}</div>
+            <img :src="model.thumbnail" :alt="model.name" class="thumbnail-img" />
           </div>
           <div class="model-info-card">
             <h4>{{ model.name }}</h4>
@@ -58,12 +58,14 @@ import { useThreeScene } from '../composables/useThreeScene'
 import { useModelLoader } from '../composables/useModelLoader'
 import { useModelInteraction } from '../composables/useModelInteraction'
 import ModelDetailModal from './ModelDetailModal.vue'
+import { modelList as configModelList } from '../config/models'
 import type * as THREE from 'three'
 
 // 模型数据接口
 interface ModelInfo {
   id: number
   name: string
+  thumbnail: string
   url: string
   description: string
   author: string
@@ -100,49 +102,8 @@ const fetchModelList = async () => {
     // const response = await fetch('/api/models')
     // modelList.value = await response.json()
     
-    // 示例数据（实际使用时替换为真实接口）
-    modelList.value = [
-      {
-        id: 1,
-        name: '大米模型',
-        url: '/models/test3_result-0.obj',
-        description: '这是一个大米的3D模型',
-        author: 'niu',
-        createdAt: '2025-10-27'
-      },
-      {
-        id: 2,
-        name: '产品A',
-        url: '/models/接触网一楼_result-0.obj', // 暂时使用同一个模型
-        description: '产品A的3D展示模型',
-        author: 'designer',
-        createdAt: '2025-10-26'
-      },
-      {
-        id: 3,
-        name: '产品B',
-        url: '/models/test3_result-0.obj',
-        description: '产品B的3D展示模型',
-        author: 'designer',
-        createdAt: '2025-10-25'
-      },
-      {
-        id: 4,
-        name: '样品C',
-        url: '/models/modelyasuo.glb',
-        description: '样品C的3D模型',
-        author: 'creator',
-        createdAt: '2025-10-24'
-      },
-      {
-        id: 5,
-        name: '模型D',
-        url: '/models/test3_result-0.obj',
-        description: '模型D展示',
-        author: 'artist',
-        createdAt: '2025-10-23'
-      }
-    ]
+    // 使用统一的模型配置
+    modelList.value = configModelList
   } catch (error) {
     console.error('获取模型列表失败:', error)
   }
@@ -482,6 +443,17 @@ defineExpose({
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.model-card:hover .thumbnail-img {
+  transform: scale(1.05);
 }
 
 .thumbnail-placeholder {
