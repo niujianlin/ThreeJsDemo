@@ -47,5 +47,9 @@ coverage
 *.temp
 .cache
 
-# Public folder (contains large model files)
-public
+# 3D模型文件 (体积较大)
+public/models/
+*.obj
+*.glb
+*.fbx
+*.gltf
